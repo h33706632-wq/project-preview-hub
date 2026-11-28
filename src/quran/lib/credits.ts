@@ -24,6 +24,10 @@ export const canShowInterstitial = (lastShownAt: number, now: number) =>
 /** Recitation player pages (murattal and mujawwad): no full-screen image ad there. */
 export const isPlayerPage = (path: string) => /^\/quran-(audio|tajweed)\/\d+\/?$/.test(path);
 
+/** Prayer tools and recitation players permit banners only. */
+export const isBannerOnlyPage = (path: string) =>
+  isPlayerPage(path) || /^\/(prayer-times|qibla)\/?$/.test(path);
+
 /** The bottom banner shows on every page except the home page. */
 export const showsBanner = (path: string) => path !== "/" && path !== "";
 
@@ -65,8 +69,3 @@ export function msUntilRefill(): number | null {
   return e === null ? null : Math.max(0, Number(e) + REFILL_MS - Date.now());
 }
 
-/** Qibla and prayer times: unlocked forever after watching two rewarded ads once. */
-export const FEATURE_UNLOCK_ADS = 2;
-const UNLOCK_KEY = "qibla-prayer-unlocked";
-export const isFeaturesUnlocked = () => isWebPreview() || localStorage.getItem(UNLOCK_KEY) === "1";
-export const unlockFeatures = () => localStorage.setItem(UNLOCK_KEY, "1");

@@ -1,5 +1,4 @@
 import { useLanguage } from "@/quran/components/language-provider";
-import { FeatureUnlock } from "@/quran/components/feature-unlock";
 import { useState, useEffect } from "react";
 import { Link } from "@/quran/wouter-shim";
 import { ChevronRight } from "lucide-react";
@@ -56,7 +55,7 @@ function getNextPrayer(times: PrayerTimes): { name: string; key: keyof PrayerTim
 }
 
 export default function PrayerTimes() {
-  return <FeatureUnlock><PrayerTimesContent /></FeatureUnlock>;
+  return <PrayerTimesContent />;
 }
 
 function PrayerTimesContent() {

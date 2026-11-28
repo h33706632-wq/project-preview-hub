@@ -1,5 +1,7 @@
 # Tasks
 
+- [x] Remove prayer/Qibla ad unlock and enforce banner-only ads on prayer tools and both players.
+
 - [ ] Synchronize both recitation timers with the actual media clock and verify playback, pause, seek, and source changes.
 
 - [x] Add Arabic/English language selection, translated interface, and question-language answers.

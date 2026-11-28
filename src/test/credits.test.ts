@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DAILY_CREDITS, applyDailyRefill, markIfEmpty, START_CREDITS, afterQuestion, canAsk, canShowInterstitial, isPlayerPage, rewardFor, showsBanner } from "@/quran/lib/credits";
+import { DAILY_CREDITS, applyDailyRefill, markIfEmpty, START_CREDITS, afterQuestion, canAsk, canShowInterstitial, isPlayerPage, isBannerOnlyPage, rewardFor, showsBanner } from "@/quran/lib/credits";
 
 describe("illuminated book credits", () => {
   it("starts with 30 credits", () => expect(START_CREDITS).toBe(30));
@@ -28,7 +28,14 @@ describe("where ads may appear", () => {
   it("banner on the illuminated book page", () => expect(showsBanner("/illuminated-book")).toBe(true));
 });
 
-import { FEATURE_UNLOCK_ADS } from "@/quran/lib/credits";
-describe("qibla and prayer times unlock", () => {
-  it("needs two ads once", () => expect(FEATURE_UNLOCK_ADS).toBe(2));
+describe("banner-only pages", () => {
+  it.each(["/prayer-times", "/qibla", "/quran-audio/36", "/quran-tajweed/2"])("only permits banners on %s", path => {
+    expect(isBannerOnlyPage(path)).toBe(true);
+    expect(showsBanner(path)).toBe(true);
+    expect(isBannerOnlyPage(`${path}/`)).toBe(true);
+  });
+  it("keeps other pages' existing ad policy", () => {
+    expect(isBannerOnlyPage("/illuminated-book")).toBe(false);
+    expect(isBannerOnlyPage("/quran-audio")).toBe(false);
+  });
 });

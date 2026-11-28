@@ -1,5 +1,4 @@
 import { useLanguage } from "@/quran/components/language-provider";
-import { FeatureUnlock } from "@/quran/components/feature-unlock";
 import { useState, useEffect, useRef } from "react";
 import { Link } from "@/quran/wouter-shim";
 import { ChevronRight, Compass } from "lucide-react";
@@ -22,7 +21,7 @@ function calcQibla(lat: number, lon: number) {
 }
 
 export default function Qibla() {
-  return <FeatureUnlock><QiblaContent /></FeatureUnlock>;
+  return <QiblaContent />;
 }
 
 function QiblaContent() {

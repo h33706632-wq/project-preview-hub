@@ -1,5 +1,5 @@
 import { Capacitor } from "@capacitor/core";
-import { canShowInterstitial, isPlayerPage } from "./credits";
+import { canShowInterstitial, isBannerOnlyPage } from "./credits";
 
 // Real AdMob unit ids supplied by the user (2026-10-25). Live ads, not test ads.
 export const AD_IDS = {
@@ -89,8 +89,8 @@ let lastInterstitial = 0;
 let interstitialBusy = false;
 export async function onPageChange(path: string) {
   if (!adsAvailable() || interstitialBusy) return;
-  // Never on the recitation player pages, so listening is not interrupted.
-  if (isPlayerPage(path)) return;
+  // Never interrupt prayer tools or recitation players; their banners remain enabled.
+  if (isBannerOnlyPage(path)) return;
   // Image interstitial: at most once every 4 minutes.
   if (!canShowInterstitial(lastInterstitial, Date.now())) return;
   interstitialBusy = true;
@@ -98,8 +98,8 @@ export async function onPageChange(path: string) {
     await init();
     const { AdMob } = await lib();
     await AdMob.prepareInterstitial({ adId: AD_IDS.interstitial, isTesting: TESTING });
-    // The visitor may have opened a player page while the ad was loading.
-    if (isPlayerPage(window.location.pathname)) return;
+    // Navigation may have reached a banner-only page while the ad was loading.
+    if (isBannerOnlyPage(window.location.pathname)) return;
     await AdMob.showInterstitial();
     lastInterstitial = Date.now();
   } catch { /* no interstitial available */ }
@@ -112,6 +112,7 @@ export async function onPageChange(path: string) {
  * Resolves true only if Google reported the reward; closing early or a load failure resolves false.
  */
 async function playRewarded(adId: string): Promise<boolean> {
+  if (isBannerOnlyPage(window.location.pathname)) return false;
   const handles: Array<{ remove: () => Promise<void> }> = [];
   try {
     await init();
@@ -123,6 +124,7 @@ async function playRewarded(adId: string): Promise<boolean> {
     handles.push(await AdMob.addListener(RewardAdPluginEvents.Dismissed, () => finish()));
     handles.push(await AdMob.addListener(RewardAdPluginEvents.FailedToShow, () => finish()));
     await AdMob.prepareRewardVideoAd({ adId, isTesting: TESTING });
+    if (isBannerOnlyPage(window.location.pathname)) return false;
     // showRewardVideoAd only settles once the reward is earned, so wait for the ad to close instead.
     void AdMob.showRewardVideoAd().then(() => { rewarded = true; }, () => finish());
     await closed;
