@@ -1,6 +1,6 @@
 import { useLanguage } from "@/quran/components/language-provider";
 import { useEffect, useRef, useState } from "react";
-import { msUntilRefill, AD_PACKAGES, QUESTION_COST, START_CREDITS, afterQuestion, canAsk, loadCredits, rewardFor, saveCredits } from "@/quran/lib/credits";
+import { DAILY_CREDITS, msUntilRefill, AD_PACKAGES, QUESTION_COST, START_CREDITS, afterQuestion, canAsk, loadCredits, rewardFor, saveCredits, stepReward } from "@/quran/lib/credits";
 import { adsAvailable, showRewarded } from "@/quran/lib/ads";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Send, LoaderCircle, RotateCcw, ShieldCheck, SkipForward } from "lucide-react";
@@ -27,15 +27,26 @@ export default function IlluminatedBook() {
   const [adBusy, setAdBusy] = useState(false);
   const [adMsg, setAdMsg] = useState("");
   useEffect(() => { setCredits(loadCredits()); }, []);
+  const earning = useRef(false);
   async function earn(count: number) {
     if (!adsAvailable()) { setAdMsg(tr("الإعلانات تعمل داخل تطبيق الأندرويد فقط.")); return; }
+    if (earning.current) return;
+    earning.current = true;
     setAdBusy(true); setAdMsg("");
-    for (let i = 1; i <= count; i++) {
-      if (i > 1) setAdMsg(tr("شاهدت {0} من {1}… جارٍ تحميل الإعلان التالي", i - 1, count));
-      if (!(await showRewarded())) { setAdBusy(false); setAdMsg(tr("لم يكتمل الإعلان أو لا يتوفر إعلان الآن، فلم يُضف رصيد. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.")); return; }
-    }
-    setCredits(c => { const n = c + rewardFor(count); saveCredits(n); return n; });
-    setAdBusy(false); setAdMsg(tr("أُضيف {0} كريدت إلى رصيدك.", rewardFor(count))); setError("");
+    let earned = 0;
+    try {
+      for (let i = 1; i <= count; i++) {
+        if (i > 1) setAdMsg(tr("شاهدت {0} من {1}… جارٍ تحميل الإعلان التالي", i - 1, count));
+        if (!(await showRewarded())) break;
+        // Credit every finished ad immediately so it is never lost if the next one is unavailable.
+        const add = stepReward(count, i);
+        earned += add;
+        setCredits(c => { const n = c + add; saveCredits(n); return n; });
+      }
+    } finally { earning.current = false; setAdBusy(false); }
+    if (earned === rewardFor(count)) { setAdMsg(tr("أُضيف {0} كريدت إلى رصيدك.", earned)); setError(""); }
+    else if (earned > 0) { setAdMsg(tr("أُضيف {0} كريدت إلى رصيدك.", earned) + " " + tr("لا يتوفر إعلان آخر الآن، حاول لاحقًا.")); setError(""); }
+    else setAdMsg(tr("لم يكتمل الإعلان أو لا يتوفر إعلان الآن، فلم يُضف رصيد. تأكد من الاتصال بالإنترنت وحاول مرة أخرى."));
   }
   function resetVideo() {
     const v = videoRef.current;
@@ -96,12 +107,12 @@ export default function IlluminatedBook() {
             </div>
             {question.trim().length > 0 && question.trim().length < 3 && !busy && <p className="text-sm text-muted-foreground">{tr("اكتب سؤالًا من ثلاثة أحرف على الأقل.")}</p>}
             <p className="text-sm font-semibold text-foreground" data-testid="credits">{tr("رصيدك:")} {credits} {tr("كريدت · السؤال يكلّف")} {QUESTION_COST}</p>
-            {!canAsk(credits) && !busy && (() => { const ms = msUntilRefill(); return ms !== null ? <p className="text-xs text-muted-foreground">{language === "ar" ? `يُضاف 30 كريدت مجانًا بعد ${Math.floor(ms / 3600000)} ساعة و${Math.ceil((ms % 3600000) / 60000)} دقيقة` : `30 free credits in ${Math.floor(ms / 3600000)} hours and ${Math.ceil((ms % 3600000) / 60000)} minutes`}</p> : null; })()}
+            {!canAsk(credits) && !busy && (() => { const ms = msUntilRefill(); return ms !== null ? <p className="text-xs text-muted-foreground">{language === "ar" ? `يُضاف ${DAILY_CREDITS} كريدت مجانًا بعد ${Math.floor(ms / 3600000)} ساعة و${Math.ceil((ms % 3600000) / 60000)} دقيقة` : `${DAILY_CREDITS} free credits in ${Math.floor(ms / 3600000)} hours and ${Math.ceil((ms % 3600000) / 60000)} minutes`}</p> : null; })()}
             {!canAsk(credits) && !busy && (
               <div className="w-full max-w-xl space-y-3 rounded-xl border border-border bg-card p-4 text-center">
                 <p className="font-semibold text-foreground">{tr("انتهى رصيدك. شاهد إعلانات فيديو (30 ثانية لكل إعلان) لتحصل على رصيد جديد:")}</p>
                 <div className="flex flex-wrap justify-center gap-2">
-                  {AD_PACKAGES.map(p => <Button key={p.ads} type="button" variant="secondary" disabled={adBusy} onClick={() => earn(p.ads)}>{p.ads} {tr("إعلانات =")} {p.credits} {tr("كريدت")}</Button>)}
+                  {AD_PACKAGES.map(p => <Button key={p.ads} type="button" variant="secondary" disabled={adBusy} onClick={() => earn(p.ads)}>{p.ads === 1 ? tr("إعلان واحد =") : tr("إعلانان =")} {p.credits} {tr("كريدت")}</Button>)}
                 </div>
                 {adMsg && <p className="text-sm text-muted-foreground">{adMsg}</p>}
               </div>

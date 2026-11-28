@@ -1,13 +1,25 @@
-export const START_CREDITS = 30;
+export const START_CREDITS = 45;
 /** Daily refill: added 24 hours after the balance ran out. */
-export const DAILY_CREDITS = 30;
+export const DAILY_CREDITS = 45;
 export const REFILL_MS = 24 * 60 * 60 * 1000;
 export const QUESTION_COST = 15;
 /** Rewarded-ad packages: number of 30s videos watched -> credits earned. */
 export const AD_PACKAGES = [
+  { ads: 1, credits: 15 },
   { ads: 2, credits: 45 },
-  { ads: 3, credits: 90 },
 ] as const;
+
+/**
+ * Credits added right after ad number `step` (1-based) of a package, so a finished ad is never lost
+ * when the next one is unavailable. The steps of a package add up to its full reward.
+ */
+export function stepReward(packageAds: number, step: number): number {
+  if (step < 1 || step > packageAds) return 0;
+  const full = rewardFor(packageAds);
+  if (!full) return 0;
+  const per = Math.floor(full / packageAds / 15) * 15 || 15;
+  return step < packageAds ? per : full - per * (packageAds - 1);
+}
 
 export const canAsk = (balance: number) => balance >= QUESTION_COST;
 export const afterQuestion = (balance: number) => Math.max(0, balance - QUESTION_COST);

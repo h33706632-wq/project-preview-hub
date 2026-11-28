@@ -111,7 +111,14 @@ export async function onPageChange(path: string) {
  * Plays one rewarded video and waits until it is closed.
  * Resolves true only if Google reported the reward; closing early or a load failure resolves false.
  */
+let rewardedBusy = false;
 async function playRewarded(adId: string): Promise<boolean> {
+  // Never run two rewarded ads at once (double taps would show extra ads for one reward).
+  if (rewardedBusy) return false;
+  rewardedBusy = true;
+  try { return await playRewardedOnce(adId); } finally { rewardedBusy = false; }
+}
+async function playRewardedOnce(adId: string): Promise<boolean> {
   if (isBannerOnlyPage(window.location.pathname)) return false;
   const handles: Array<{ remove: () => Promise<void> }> = [];
   try {
@@ -123,7 +130,13 @@ async function playRewarded(adId: string): Promise<boolean> {
     handles.push(await AdMob.addListener(RewardAdPluginEvents.Rewarded, () => { rewarded = true; }));
     handles.push(await AdMob.addListener(RewardAdPluginEvents.Dismissed, () => finish()));
     handles.push(await AdMob.addListener(RewardAdPluginEvents.FailedToShow, () => finish()));
-    await AdMob.prepareRewardVideoAd({ adId, isTesting: TESTING });
+    // Retry loading a few times so a momentary "no fill" does not end the package.
+    let loaded = false;
+    for (let attempt = 0; attempt < 3 && !loaded; attempt++) {
+      try { await AdMob.prepareRewardVideoAd({ adId, isTesting: TESTING }); loaded = true; }
+      catch { if (attempt < 2) await new Promise((r) => setTimeout(r, 2500 * (attempt + 1))); }
+    }
+    if (!loaded) return false;
     if (isBannerOnlyPage(window.location.pathname)) return false;
     // showRewardVideoAd only settles once the reward is earned, so wait for the ad to close instead.
     void AdMob.showRewardVideoAd().then(() => { rewarded = true; }, () => finish());
