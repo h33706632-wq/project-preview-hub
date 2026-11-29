@@ -1,6 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700&family=Marhey:wght@400;500;600&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "@fontsource-variable/cairo/wght.css";
+@import "@fontsource-variable/marhey/wght.css";
+@import "@fontsource/amiri/arabic.css";
+@import "@fontsource/amiri/latin.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -48,10 +51,10 @@
   --sidebar:         144 30% 19%;
   --sidebar-foreground: 43 40% 92%;
   --sidebar-border:  144 28% 14%;
-  --app-font-sans: 'Cairo', sans-serif;
+  --app-font-sans: 'Cairo Variable', 'Cairo', sans-serif;
   --app-font-serif: 'Amiri', serif;
-  --app-font-arabic: 'Cairo', sans-serif;
-  --app-font-display: 'Marhey', 'Cairo', sans-serif;
+  --app-font-arabic: 'Cairo Variable', 'Cairo', sans-serif;
+  --app-font-display: 'Marhey Variable', 'Marhey', 'Cairo Variable', sans-serif;
   --radius: 1.15rem;
 }
 

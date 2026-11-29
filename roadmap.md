@@ -1,5 +1,7 @@
 # Tasks
 
+- [x] Bundle application fonts without changing initial language selection; verify local font loading with external requests blocked.
+
 - [x] Remove prayer/Qibla ad unlock and enforce banner-only ads on prayer tools and both players.
 
 - [ ] Synchronize both recitation timers with the actual media clock and verify playback, pause, seek, and source changes.

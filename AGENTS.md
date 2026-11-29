@@ -45,3 +45,4 @@ use the editor.
 - Keep Qibla alignment in a pure angle-comparison helper with hysteresis, and expire missing sensor readings so the light cannot falsely remain green.
 - Keep app wording in the shared Arabic/English language provider and bundle the English Quran as per-surah modules, so language choice persists and the APK reads the translation offline.
 - Use the shared banner-only path predicate before preparing and showing full-screen ads, so navigation during ad loading cannot bypass page exclusions.
+- Load all application fonts from installed Fontsource packages in both stylesheets, using their declared family names, so APK text retains its typography without network access.
