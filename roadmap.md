@@ -4,7 +4,7 @@
 
 - [x] Remove prayer/Qibla ad unlock and enforce banner-only ads on prayer tools and both players.
 
-- [ ] Synchronize both recitation timers with the actual media clock and verify playback, pause, seek, and source changes.
+- [x] Recitation total time stays fixed to the end; written reader is banner-only; image ads only at page change; tasbeeh counts every tap.
 
 - [x] Add Arabic/English language selection, translated interface, and question-language answers.
 - [x] Bundle all 114 surahs in a dedicated English Quran reading page and verify navigation and saved language.

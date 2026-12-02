@@ -30,3 +30,13 @@ export function seekAudio(audio: HTMLAudioElement, requested: number) {
   target = nearest;
   try { audio.currentTime = target; } catch { /* Keep the real clock if seeking is unavailable. */ }
 }
+
+/** Seconds before the end in which a growing length is a seek artefact, not a better measurement. */
+export const END_OVERRUN_WINDOW = 15;
+/**
+ * After a seek in a variable-bitrate recording the browser can land slightly off, then stretch the
+ * reported length as playback runs past the real end. The length known before that stays correct.
+ */
+export function isEndOverrun(knownDuration: number, reportedDuration: number, currentTime: number) {
+  return knownDuration > 0 && reportedDuration > knownDuration && currentTime >= knownDuration - END_OVERRUN_WINDOW;
+}

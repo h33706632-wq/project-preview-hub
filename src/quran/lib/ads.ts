@@ -86,24 +86,43 @@ export function setBanner(visible: boolean) {
 
 /* ── Full-screen image ad on navigation ─────────────────────────────── */
 let lastInterstitial = 0;
-let interstitialBusy = false;
-export async function onPageChange(path: string) {
-  if (!adsAvailable() || interstitialBusy) return;
-  // Never interrupt prayer tools or recitation players; their banners remain enabled.
-  if (isBannerOnlyPage(path)) return;
-  // Image interstitial: at most once every 4 minutes.
-  if (!canShowInterstitial(lastInterstitial, Date.now())) return;
-  interstitialBusy = true;
+let interstitialLoaded = false;
+let interstitialLoading = false;
+
+/** Loads the next image ad in the background; loading never shows anything. */
+async function preloadInterstitial() {
+  if (interstitialLoaded || interstitialLoading) return;
+  interstitialLoading = true;
   try {
     await init();
     const { AdMob } = await lib();
     await AdMob.prepareInterstitial({ adId: AD_IDS.interstitial, isTesting: TESTING });
-    // Navigation may have reached a banner-only page while the ad was loading.
-    if (isBannerOnlyPage(window.location.pathname)) return;
+    interstitialLoaded = true;
+  } catch { /* no interstitial available */ }
+  finally { interstitialLoading = false; }
+}
+
+/**
+ * Called once per page change. An image ad shows only at that moment and only when one is already
+ * loaded, so an ad never pops up later while the user is staying inside a page.
+ */
+export async function onPageChange(path: string) {
+  if (!adsAvailable()) return;
+  if (!interstitialLoaded) {
+    // Not ready at the moment of navigation: get one ready for a later page change instead.
+    await preloadInterstitial();
+    return;
+  }
+  // Never interrupt prayer tools, recitation players or the written reader; banners remain enabled.
+  if (isBannerOnlyPage(path) || isBannerOnlyPage(window.location.pathname)) return;
+  // Image interstitial: at most once every 4 minutes.
+  if (!canShowInterstitial(lastInterstitial, Date.now())) return;
+  interstitialLoaded = false;
+  try {
+    const { AdMob } = await lib();
     await AdMob.showInterstitial();
     lastInterstitial = Date.now();
-  } catch { /* no interstitial available */ }
-  finally { interstitialBusy = false; }
+  } catch { /* the loaded ad expired; the next page change loads a new one */ }
 }
 
 /* ── Rewarded video (Illuminated Book credits) ──────────────────────── */

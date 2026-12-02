@@ -1,5 +1,5 @@
 import { useEffect, useState, type RefObject } from "react";
-import { readAudioClock } from "@/quran/lib/audio-clock";
+import { isEndOverrun, readAudioClock } from "@/quran/lib/audio-clock";
 
 export function useAudioClock(ref: RefObject<HTMLAudioElement | null>, sourceKey: string) {
   const [clock, setClock] = useState({ sourceKey, currentTime: 0, duration: 0 });
@@ -7,9 +7,16 @@ export function useAudioClock(ref: RefObject<HTMLAudioElement | null>, sourceKey
     const audio = ref.current;
     if (!audio) return;
     let frame = 0;
+    // Total length of this source; it must not creep up as playback reaches the end.
+    let known = 0;
+    let pinned = false;
     const sync = () => {
       if (audio.dataset['sourceKey'] !== sourceKey) return;
-      const next = readAudioClock(audio.currentTime, audio.duration);
+      const raw = readAudioClock(audio.currentTime, audio.duration);
+      if (raw.duration <= 0) { known = 0; pinned = false; }
+      else if (known > 0 && raw.duration > known && (pinned || isEndOverrun(known, raw.duration, raw.currentTime))) pinned = true;
+      else known = raw.duration;
+      const next = { currentTime: known ? Math.min(raw.currentTime, known) : raw.currentTime, duration: known };
       setClock(previous => previous.sourceKey === sourceKey && previous.currentTime === next.currentTime && previous.duration === next.duration
         ? previous : { sourceKey, ...next });
     };

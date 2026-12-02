@@ -23,32 +23,41 @@ beforeEach(() => {
 });
 
 describe("native banner-only enforcement", () => {
-  it.each(["/prayer-times", "/qibla", "/quran-audio/1", "/quran-tajweed/1"])("blocks all full-screen ads on %s", async path => {
-    window.history.replaceState({}, "", path);
+  it.each(["/prayer-times", "/qibla", "/quran-audio/1", "/quran-tajweed/1", "/quran-written/1"])("blocks all full-screen ads on %s", async path => {
     const { onPageChange, showRewarded } = await import("@/quran/lib/ads");
+    await onPageChange("/hadith"); // an image ad is loaded and waiting
+    window.history.replaceState({}, "", path);
     await onPageChange(path);
     expect(await showRewarded()).toBe(false);
-    expect(ads.prepareInterstitial).not.toHaveBeenCalled();
     expect(ads.showInterstitial).not.toHaveBeenCalled();
     expect(ads.prepareRewardVideoAd).not.toHaveBeenCalled();
     expect(ads.showRewardVideoAd).not.toHaveBeenCalled();
   });
+});
 
-  it.each(["/prayer-times", "/qibla", "/quran-audio/2", "/quran-tajweed/2"])("cancels a loading interstitial after navigation to %s", async path => {
+describe("image ads appear only at the moment of navigation", () => {
+  it("never shows an ad that finished loading after the page opened", async () => {
     window.history.replaceState({}, "", "/hadith");
-    ads.prepareInterstitial.mockImplementationOnce(async () => {
-      window.history.replaceState({}, "", path);
-    });
     const { onPageChange } = await import("@/quran/lib/ads");
     await onPageChange("/hadith");
     expect(ads.prepareInterstitial).toHaveBeenCalledOnce();
     expect(ads.showInterstitial).not.toHaveBeenCalled();
   });
 
-  it("preserves full-screen ads on other pages", async () => {
-    window.history.replaceState({}, "", "/hadith");
+  it("shows the already loaded ad on the next page change", async () => {
     const { onPageChange } = await import("@/quran/lib/ads");
     await onPageChange("/hadith");
+    window.history.replaceState({}, "", "/duas");
+    await onPageChange("/duas");
+    expect(ads.showInterstitial).toHaveBeenCalledOnce();
+  });
+
+  it("waits four minutes before the next image ad", async () => {
+    const { onPageChange } = await import("@/quran/lib/ads");
+    await onPageChange("/hadith");
+    await onPageChange("/duas");
+    await onPageChange("/hadith");
+    await onPageChange("/duas");
     expect(ads.showInterstitial).toHaveBeenCalledOnce();
   });
 });

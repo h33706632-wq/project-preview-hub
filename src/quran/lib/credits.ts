@@ -36,9 +36,12 @@ export const canShowInterstitial = (lastShownAt: number, now: number) =>
 /** Recitation player pages (murattal and mujawwad): no full-screen image ad there. */
 export const isPlayerPage = (path: string) => /^\/quran-(audio|tajweed)\/\d+\/?$/.test(path);
 
-/** Prayer tools and recitation players permit banners only. */
+/** The written Quran reader, where verses are read and recited. */
+export const isWrittenReaderPage = (path: string) => /^\/quran-written\/\d+\/?$/.test(path);
+
+/** Prayer tools, recitation players and the written Quran reader permit banners only. */
 export const isBannerOnlyPage = (path: string) =>
-  isPlayerPage(path) || /^\/(prayer-times|qibla)\/?$/.test(path);
+  isPlayerPage(path) || isWrittenReaderPage(path) || /^\/(prayer-times|qibla)\/?$/.test(path);
 
 /** The bottom banner shows on every page except the home page. */
 export const showsBanner = (path: string) => path !== "/" && path !== "";

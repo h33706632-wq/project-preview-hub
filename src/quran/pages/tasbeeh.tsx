@@ -34,6 +34,9 @@ const tasbeehList = [
   { id: 26, text: "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ حَيٌّ لَا يَمُوتُ، بِيَدِهِ الْخَيْرُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", target: 10, note: "دعاء دخول السوق" },
 ];
 
+/** One tap adds one, and the count stops at the target. */
+export const nextTasbeehCount = (count: number, target: number) => Math.min(target, Math.max(0, count) + 1);
+
 function CircleProgress({ count, target }: { count: number; target: number }) {
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
@@ -65,7 +68,7 @@ function TasbeehCounter({ item, count, onIncrement, onReset, onClose }:
   const { t: tr, dir: uiDir, language, locale } = useLanguage();
   const done = count >= item.target;
   return (
-    <div className="fixed inset-0 z-[1000] bg-background flex flex-col items-center overflow-y-auto px-6 pb-24 pt-6" dir={uiDir}>
+    <div className="fixed inset-0 z-[1000] bg-background flex flex-col items-center overflow-y-auto px-6 pb-[calc(6rem+var(--ad-banner-height,0px))] pt-6" dir={uiDir}>
       <button onClick={onClose} aria-label={tr("رجوع")} className="self-start flex items-center gap-1 px-3 py-2 rounded-full bg-muted text-foreground hover:text-primary mb-4 font-sans text-sm" data-testid="button-close-tasbeeh">
         <ChevronRight className="w-6 h-6" /> {tr("رجوع")}</button>
       <div className="w-full max-w-sm space-y-5 text-center flex flex-col items-center my-auto">
@@ -114,20 +117,24 @@ export default function Tasbeeh() {
     if (saved) { try { setCounts(JSON.parse(saved)); } catch {} }
   }, []);
 
-  function saveCounts(next: Record<number, number>) {
-    setCounts(next);
-    localStorage.setItem("tasbeeh-counts", JSON.stringify(next));
+  /** Updates from the latest saved counts so fast taps are never lost. */
+  function updateCounts(change: (previous: Record<number, number>) => Record<number, number>) {
+    setCounts((previous) => {
+      const next = change(previous);
+      if (next !== previous) localStorage.setItem("tasbeeh-counts", JSON.stringify(next));
+      return next;
+    });
   }
 
   function handleIncrement(id: number) {
     const item = tasbeehList.find((t) => t.id === id);
     if (!item) return;
-    const current = counts[id] || 0;
-    if (current < item.target) saveCounts({ ...counts, [id]: current + 1 });
+    updateCounts((previous) => nextTasbeehCount(previous[id] || 0, item.target) === (previous[id] || 0)
+      ? previous : { ...previous, [id]: nextTasbeehCount(previous[id] || 0, item.target) });
   }
 
   function handleReset(id: number) {
-    saveCounts({ ...counts, [id]: 0 });
+    updateCounts((previous) => ({ ...previous, [id]: 0 }));
   }
 
   const activeItem = tasbeehList.find((t) => t.id === activeId);

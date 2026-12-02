@@ -392,7 +392,7 @@ export default function QuranWrittenReader() {
 
       {/* Ayah action menu */}
       {menuAyah != null && (
-        <div className="fixed inset-0 z-50 bg-black/30 flex items-end justify-center" onClick={() => setMenuAyah(null)}>
+        <div className="fixed inset-x-0 top-0 bottom-[var(--ad-banner-height,0px)] z-50 bg-black/30 flex items-end justify-center" onClick={() => setMenuAyah(null)}>
           <div className="w-full max-w-md bg-card rounded-t-3xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] space-y-2" onClick={(e) => e.stopPropagation()}>
             <p className="text-center font-serif text-primary text-lg mb-2">{tr("الآية")} {toEastern(menuAyah)}</p>
             {([

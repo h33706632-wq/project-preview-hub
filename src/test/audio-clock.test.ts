@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatAudioTime, readAudioClock, seekAudio } from '@/quran/lib/audio-clock';
+import { formatAudioTime, isEndOverrun, readAudioClock, seekAudio } from '@/quran/lib/audio-clock';
 
 describe('recitation clock', () => {
+  it('keeps the total length fixed when it creeps up near the end', () => {
+    expect(isEndOverrun(952.65, 954.12, 951.8)).toBe(true);
+    expect(isEndOverrun(952.65, 960, 100)).toBe(false);
+    expect(isEndOverrun(0, 952.65, 0)).toBe(false);
+  });
   it('uses actual media elapsed time and duration without estimation', () => {
     expect(readAudioClock(65.75, 3661.5)).toEqual({ currentTime: 65.75, duration: 3661.5 });
     expect(formatAudioTime(3661.5)).toBe('1:01:01');

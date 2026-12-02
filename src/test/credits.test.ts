@@ -30,7 +30,7 @@ describe("where ads may appear", () => {
 });
 
 describe("banner-only pages", () => {
-  it.each(["/prayer-times", "/qibla", "/quran-audio/36", "/quran-tajweed/2"])("only permits banners on %s", path => {
+  it.each(["/prayer-times", "/qibla", "/quran-audio/36", "/quran-tajweed/2", "/quran-written/18"])("only permits banners on %s", path => {
     expect(isBannerOnlyPage(path)).toBe(true);
     expect(showsBanner(path)).toBe(true);
     expect(isBannerOnlyPage(`${path}/`)).toBe(true);
@@ -38,5 +38,6 @@ describe("banner-only pages", () => {
   it("keeps other pages' existing ad policy", () => {
     expect(isBannerOnlyPage("/illuminated-book")).toBe(false);
     expect(isBannerOnlyPage("/quran-audio")).toBe(false);
+    expect(isBannerOnlyPage("/quran-written")).toBe(false);
   });
 });
