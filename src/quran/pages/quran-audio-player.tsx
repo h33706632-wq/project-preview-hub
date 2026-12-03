@@ -8,7 +8,8 @@ import { Skeleton } from "@/quran/components/ui/skeleton";
 import { OfflineDownloadButton } from "@/quran/components/offline-download-button";
 import { getCachedAudioObjectUrl, getLocalMurattalUrl, isSplitMurattal } from "@/quran/lib/offline-audio";
 import { getAyahMurattalUrl } from "@/quran/lib/quran-search";
-import { useAudioClock } from "@/quran/hooks/useAudioClock";
+import { useAudioClock, type ExactTimeline } from "@/quran/hooks/useAudioClock";
+import { locateMp3Time, parseMp3Timeline, type Mp3Timeline } from "@/quran/lib/mp3-timeline";
 import { formatAudioTime as formatTime, seekAudio } from "@/quran/lib/audio-clock";
 import { useStopOnAppExit } from "@/quran/hooks/useStopOnAppExit";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,11 @@ export default function QuranAudioPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const sourceKey = `${number}:${targetAyah ?? "surah"}`;
-  const { currentTime, duration } = useAudioClock(audioRef, sourceKey);
+  /* Exact frame map of the loaded recitation; seeks play a slice from the exact frame instead of the browser's rough VBR seek. */
+  const exactRef = useRef<{ key: string; blob: Blob; timeline: Mp3Timeline } | null>(null);
+  const clockTimelineRef = useRef<ExactTimeline | null>(null);
+  const sliceUrlRef = useRef<string | null>(null);
+  const { currentTime, duration } = useAudioClock(audioRef, sourceKey, clockTimelineRef);
   const [buffering, setBuffering] = useState(false);
   useStopOnAppExit(audioRef, () => { setPlaying(false); setBuffering(false); });
   const [audioError, setAudioError] = useState(false);
@@ -96,6 +101,7 @@ export default function QuranAudioPlayer() {
       // drop the previous surah's audio now so its time and length never show or play here.
       if (loadedNumberRef.current !== null && loadedNumberRef.current !== number) {
         loadedNumberRef.current = null;
+        clearSlice();
         audio.pause();
         audio.removeAttribute("src");
         audio.load();
@@ -105,6 +111,7 @@ export default function QuranAudioPlayer() {
       }
       return;
     }
+    clearSlice();
     // Same surah switching to its saved offline copy: keep playing if it already was.
     const keepPlaying = _autoPlayOnMount || (loadedNumberRef.current === number && !audio.paused);
     _autoPlayOnMount = false;
@@ -124,6 +131,55 @@ export default function QuranAudioPlayer() {
         .catch(() => { setBuffering(false); });
     }
   }, [number, audioSourceUrl, source.number, sourceKey]);
+
+  /* Map every frame of the loaded recitation so the timer and seeks are exact. */
+  useEffect(() => {
+    exactRef.current = null;
+    if (targetAyah || !audioSourceUrl || source.number !== number) return;
+    let active = true;
+    void fetch(audioSourceUrl)
+      .then((response) => (response.ok ? response.blob() : Promise.reject(new Error(String(response.status)))))
+      .then(async (blob) => {
+        const timeline = parseMp3Timeline(new Uint8Array(await blob.arrayBuffer()));
+        if (active && timeline) exactRef.current = { key: sourceKey, blob, timeline };
+      })
+      .catch(() => { /* Fall back to the media element's own seeking. */ });
+    return () => { active = false; };
+  }, [number, audioSourceUrl, source.number, sourceKey, targetAyah]);
+
+  useEffect(() => () => { if (sliceUrlRef.current) URL.revokeObjectURL(sliceUrlRef.current); }, []);
+
+  function clearSlice() {
+    clockTimelineRef.current = null;
+    if (sliceUrlRef.current) URL.revokeObjectURL(sliceUrlRef.current);
+    sliceUrlRef.current = null;
+  }
+
+  function elapsedNow() {
+    const audio = audioRef.current;
+    if (!audio) return 0;
+    const exact = clockTimelineRef.current;
+    return exact ? exact.base + audio.currentTime : audio.currentTime;
+  }
+
+  function seekTo(seconds: number, resume?: boolean) {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const exact = exactRef.current;
+    if (!exact || exact.key !== sourceKey) { seekAudio(audio, seconds); return; }
+    const { offset, time } = locateMp3Time(exact.timeline, Math.min(Math.max(0, seconds), exact.timeline.total));
+    const keepPlaying = resume ?? !audio.paused;
+    const previousSlice = sliceUrlRef.current;
+    const url = URL.createObjectURL(exact.blob.slice(offset, exact.blob.size, "audio/mpeg"));
+    sliceUrlRef.current = url;
+    clockTimelineRef.current = { base: time, total: exact.timeline.total };
+    audio.src = url;
+    audio.load();
+    if (previousSlice) URL.revokeObjectURL(previousSlice);
+    if (keepPlaying) {
+      audio.play().then(() => { setPlaying(true); setBuffering(false); }).catch(() => setBuffering(false));
+    }
+  }
 
   function togglePlay() {
     const audio = audioRef.current;
@@ -151,7 +207,8 @@ export default function QuranAudioPlayer() {
     if (targetAyah) { setPlaying(false); return; }
     if (playMode === "repeat") {
       const audio = audioRef.current;
-      if (audio) {
+      if (audio && clockTimelineRef.current) seekTo(0, true);
+      else if (audio) {
         audio.currentTime = 0;
         void audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
       }
@@ -181,8 +238,7 @@ export default function QuranAudioPlayer() {
   }
 
   function seekBy(seconds: number) {
-    const audio = audioRef.current;
-    if (audio) seekAudio(audio, audio.currentTime + seconds);
+    seekTo(elapsedNow() + seconds);
   }
 
   return (
@@ -240,7 +296,7 @@ export default function QuranAudioPlayer() {
           <input type="range" min={0} max={duration || 1} value={duration ? currentTime : 0} step="any" disabled={!duration}
             onChange={(e) => {
               const t = parseFloat(e.target.value);
-              if (audioRef.current) seekAudio(audioRef.current, t);
+              seekTo(t);
             }}
             className="w-full h-2 accent-primary cursor-pointer" data-testid="input-seek" />
           <div className="flex justify-between font-sans tabular-nums text-xs text-muted-foreground" dir="ltr">
@@ -292,7 +348,7 @@ export default function QuranAudioPlayer() {
         {/* restart / quick navigation */}
         <div className="flex items-center justify-center gap-6 text-xs font-sans">
           <button onClick={() => {
-            if (audioRef.current) seekAudio(audioRef.current, 0);
+            seekTo(0);
           }} className="flex items-center gap-1.5 text-muted-foreground hover:text-primary transition-colors" data-testid="button-restart">
             <RotateCcw className="w-4 h-4" /> {tr("إعادة")}</button>
           {prevSurah && <button onClick={goPrev} className="text-primary hover:underline">{prevSurah.name}</button>}

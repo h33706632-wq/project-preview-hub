@@ -4,6 +4,7 @@
 
 - [x] Remove prayer/Qibla ad unlock and enforce banner-only ads on prayer tools and both players.
 
+- [x] Recitation timer exact after jumps: elapsed time matches the real audio to the end.
 - [x] Recitation total time stays fixed to the end; written reader is banner-only; image ads only at page change; tasbeeh counts every tap.
 
 - [x] Add Arabic/English language selection, translated interface, and question-language answers.
