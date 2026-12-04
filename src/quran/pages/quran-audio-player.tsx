@@ -271,10 +271,10 @@ export default function QuranAudioPlayer() {
       <div className="text-center space-y-2">
         {surah ? (
           <>
-            <h1 className="font-serif text-5xl text-primary">{surah.name}</h1>
+            <h1 className="font-serif text-5xl text-primary">{language === "en" ? surah.englishName : surah.name}</h1>
             <p className="font-sans text-muted-foreground">{surah.englishName} — {surah.englishNameTranslation}</p>
             <p className="font-sans text-xs text-muted-foreground">
-              {surah.numberOfAyahs} آية — {surah.revelationType === "Meccan" ? tr("مكية") : tr("مدنية")}
+              {surah.numberOfAyahs} {tr("آية")} — {surah.revelationType === "Meccan" ? tr("مكية") : tr("مدنية")}
             </p>
           </>
         ) : <Skeleton className="h-12 w-48 mx-auto" />}
@@ -351,8 +351,8 @@ export default function QuranAudioPlayer() {
             seekTo(0);
           }} className="flex items-center gap-1.5 text-muted-foreground hover:text-primary transition-colors" data-testid="button-restart">
             <RotateCcw className="w-4 h-4" /> {tr("إعادة")}</button>
-          {prevSurah && <button onClick={goPrev} className="text-primary hover:underline">{prevSurah.name}</button>}
-          {nextSurah && <button onClick={goNext} className="text-primary hover:underline">{nextSurah.name}</button>}
+          {prevSurah && <button onClick={goPrev} className="text-primary hover:underline">{language === "en" ? prevSurah.englishName : prevSurah.name}</button>}
+          {nextSurah && <button onClick={goNext} className="text-primary hover:underline">{language === "en" ? nextSurah.englishName : nextSurah.name}</button>}
         </div>
 
         {/* playback mode */}

@@ -43,8 +43,8 @@ export default function Adhkar() {
             data-testid={`link-adhkar-${cat.slug}`}
           >
             <div className="space-y-1">
-              <p className="font-serif text-foreground text-[26px]">{cat.label}</p>
-              <p className="font-sans text-xs text-muted-foreground">{cat.desc}</p>
+              <p className="font-serif text-foreground text-[26px]">{tr(cat.label)}</p>
+              <p className="font-sans text-xs text-muted-foreground">{tr(cat.desc)}</p>
             </div>
             <ChevronLeft className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
           </Link>

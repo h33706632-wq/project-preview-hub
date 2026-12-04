@@ -123,12 +123,12 @@ export default function Hadith() {
               <BookOpen className="w-7 h-7 text-primary" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-serif text-xl text-foreground">{book.name}</p>
-              <p className="font-sans text-xs text-muted-foreground mt-0.5 leading-relaxed">{book.description}</p>
+              <p className="font-serif text-xl text-foreground">{tr(book.name)}</p>
+              <p className="font-sans text-xs text-muted-foreground mt-0.5 leading-relaxed">{tr(book.description)}</p>
             </div>
             <div className="flex-shrink-0 flex flex-col items-center gap-1">
               <span className="font-sans text-xs font-semibold text-primary bg-primary/10 px-2 py-1 rounded-full">
-                {book.count.toLocaleString("ar-EG")}
+                {book.count.toLocaleString(locale)}
               </span>
               <span className="font-sans text-[10px] text-muted-foreground">{tr("حديث")}</span>
             </div>
@@ -160,7 +160,7 @@ export function HadithFavorites() {
       try {
         const neededBooks = BOOKS.filter((book) => keys.some((key) => key.startsWith(`${book.id}:`)));
         const results = await Promise.all(neededBooks.map(async (book) => {
-          const data = await loadHadithBook(`/data/hadith/${book.apiKey}.json`);
+          const data = await loadHadithBook(`/data/hadith/${language === "en" ? book.apiKey.replace("ara-", "eng-") : book.apiKey}.json`);
           return (data.hadiths ?? data.hadith ?? []).map((hadith: any) => ({
             hadithnumber: hadith.hadithnumber,
             text: hadith.text ?? hadith.arab ?? "",
@@ -177,7 +177,7 @@ export function HadithFavorites() {
     }
     void loadFavorites();
     return () => { active = false; };
-  }, [favoriteKeys]);
+  }, [favoriteKeys, language]);
 
   function removeFavorite(item: HadithEntry & { book: BookMeta }) {
     const key = `${item.book.id}:${item.hadithnumber}`;
@@ -190,7 +190,7 @@ export function HadithFavorites() {
 
   function download(item: HadithEntry & { book: BookMeta }) {
     const blob = new Blob(
-      [`${item.book.name}\nالحديث رقم ${item.hadithnumber}\n\n${item.text}`],
+      [`${tr(item.book.name)}\nالحديث رقم ${item.hadithnumber}\n\n${item.text}`],
       { type: "text/plain;charset=utf-8" },
     );
     const url = URL.createObjectURL(blob);
@@ -228,7 +228,7 @@ export function HadithFavorites() {
           {items.map((item) => (
             <article key={`${item.book.id}-${item.hadithnumber}`} className="bg-card border border-border rounded-2xl overflow-hidden">
               <div className="flex items-center gap-2 px-4 pt-3 pb-1">
-                <span className="text-xs font-sans text-primary bg-primary/10 rounded-full px-2 py-1">{item.book.name}</span>
+                <span className="text-xs font-sans text-primary bg-primary/10 rounded-full px-2 py-1">{tr(item.book.name)}</span>
                 <span className="text-xs font-sans text-muted-foreground">{tr("حديث")}{item.hadithnumber}</span>
                 <div className="flex-1" />
                 <button onClick={() => download(item)} className="p-2 text-muted-foreground hover:text-primary" title={tr("تحميل الحديث")} aria-label={tr("تحميل الحديث")}>
@@ -262,7 +262,7 @@ export function HadithReader() {
   const [favoriteHadiths, setFavoriteHadiths] = useState<Record<string, boolean>>(() => {
     try { return JSON.parse(localStorage.getItem("hadith-favorites") || "{}"); } catch { return {}; }
   });
-  const hadithUrl = `/data/hadith/${book.apiKey}.json`;
+  const hadithUrl = `/data/hadith/${language === "en" ? book.apiKey.replace("ara-", "eng-") : book.apiKey}.json`;
 
   useEffect(() => {
     setLoading(true); setError(false); setHadiths([]); setExpanded(null);
@@ -301,7 +301,7 @@ export function HadithReader() {
   }
 
   function downloadSingleHadith(hadith: HadithEntry) {
-    const text = `${book.name}\nالحديث رقم ${hadith.hadithnumber}\n\n${hadith.text}`;
+    const text = `${tr(book.name)}\nالحديث رقم ${hadith.hadithnumber}\n\n${hadith.text}`;
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
@@ -328,7 +328,7 @@ export function HadithReader() {
             <ChevronRight className="w-6 h-6" />
           </Link>
           <div>
-            <h1 className="font-serif text-primary font-bold text-[24px]">{book.name}</h1>
+            <h1 className="font-serif text-primary font-bold text-[24px]">{tr(book.name)}</h1>
             <p className="text-muted-foreground font-sans font-bold text-[14px]">
               {loading ? tr("جارٍ التحميل…") : tr("{0} حديث", hadiths.length)}
               {book.count > 300 && !loading ? tr("(أول ٣٠٠ حديث)") : ""}

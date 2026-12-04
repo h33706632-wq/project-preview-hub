@@ -164,8 +164,8 @@ function FadlCard({ title, items }: { title: string; items: { text: string; sour
         <div className="divide-y divide-border bg-background">
           {items.map((f, i) => (
             <div key={i} className="p-5 space-y-2" dir={uiDir}>
-              <p className="quran-text text-foreground text-[22px] font-semibold">{f.text}</p>
-              <p className="font-sans text-muted-foreground text-[15px]">{f.source}</p>
+              <p className="quran-text text-foreground text-[22px] font-semibold">{tr(f.text)}</p>
+              <p className="font-sans text-muted-foreground text-[15px]">{tr(f.source)}</p>
             </div>
           ))}
         </div>
@@ -178,13 +178,13 @@ function CategoryCard({ cat }: { cat: Category }) {
   const { t: tr, dir: uiDir, language, locale } = useLanguage();
   const [open, setOpen] = useState(false);
   return (
-    <div className="border border-border rounded-2xl overflow-hidden shadow-sm" data-testid={`cat-${cat.label}`}>
+    <div className="border border-border rounded-2xl overflow-hidden shadow-sm" data-testid={`cat-${tr(cat.label)}`}>
       <button
         className="w-full flex items-center justify-between px-5 py-4 bg-card hover:bg-primary/5 transition-colors"
         onClick={() => setOpen((o) => !o)}
         dir={uiDir}
       >
-        <span className="font-serif text-primary font-bold text-[28px]">{cat.label}</span>
+        <span className="font-serif text-primary font-bold text-[28px]">{tr(cat.label)}</span>
         <div className="flex items-center gap-2">
           <span className="font-sans text-muted-foreground bg-muted px-2 py-0.5 rounded-full text-[18px]">{cat.duas.length}</span>
           <ChevronDown className={`w-5 h-5 text-primary transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
@@ -195,12 +195,12 @@ function CategoryCard({ cat }: { cat: Category }) {
           {cat.duas.map((dua) => (
             <div key={dua.id} className="p-5 space-y-3 bg-background" data-testid={`card-dua-${dua.id}`} dir={uiDir}>
               <div className="flex items-start justify-between gap-3">
-                <h3 className="font-serif text-primary font-bold text-[18px]">{dua.title}</h3>
+                <h3 className="font-serif text-primary font-bold text-[18px]">{tr(dua.title)}</h3>
                 <FavoriteButton item={{ key: `dua-${dua.id}`, type: "dua", title: dua.title, text: dua.text, source: dua.source }} />
               </div>
-              <p className="quran-text text-foreground text-[26px] font-semibold">{dua.text}</p>
+              <p className="quran-text text-foreground text-[26px] font-semibold">{tr(dua.text)}</p>
               {dua.source && (
-                <p className="font-sans text-muted-foreground text-[16px] font-medium">{tr("المصدر:")}{dua.source}</p>
+                <p className="font-sans text-muted-foreground text-[16px] font-medium">{tr("المصدر:")}{tr(dua.source)}</p>
               )}
             </div>
           ))}
@@ -220,7 +220,7 @@ function StandaloneDuaCard({ dua }: { dua: Dua }) {
         onClick={() => setOpen((o) => !o)}
         dir={uiDir}
       >
-        <span className="font-serif text-primary font-bold text-[28px]">{dua.title}</span>
+        <span className="font-serif text-primary font-bold text-[28px]">{tr(dua.title)}</span>
         <div className="flex items-center gap-1">
           <FavoriteButton item={{ key: `dua-${dua.id}`, type: "dua", title: dua.title, text: dua.text, source: dua.source }} />
           <ChevronDown className={`w-5 h-5 text-primary transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
@@ -228,9 +228,9 @@ function StandaloneDuaCard({ dua }: { dua: Dua }) {
       </button>
       {open && (
         <div className="p-5 space-y-3 bg-background" dir={uiDir}>
-          <p className="quran-text text-foreground text-[26px] font-semibold">{dua.text}</p>
+          <p className="quran-text text-foreground text-[26px] font-semibold">{tr(dua.text)}</p>
           {dua.source && (
-            <p className="font-sans text-muted-foreground text-[16px] font-medium">{tr("المصدر:")}{dua.source}</p>
+            <p className="font-sans text-muted-foreground text-[16px] font-medium">{tr("المصدر:")}{tr(dua.source)}</p>
           )}
         </div>
       )}
@@ -249,7 +249,7 @@ export default function Duas() {
         </Link>
         <div className="flex-1">
           <h1 className="font-serif text-primary font-bold text-[34px]">{tr("الدعاء")}</h1>
-          <p className="font-sans text-muted-foreground text-[14px]">{total} دعاء في {categories.length + standaloneDuas.length} قسمًا</p>
+          <p className="font-sans text-muted-foreground text-[14px]">{tr("{0} دعاء في {1} قسمًا", total, categories.length + standaloneDuas.length)}</p>
         </div>
         <Link href="/favorites?type=dua" className="text-muted-foreground hover:text-accent transition-colors" data-testid="link-favorites" aria-label={tr("المفضلة")}>
           <Heart className="w-6 h-6" />
@@ -257,7 +257,7 @@ export default function Duas() {
       </div>
       <div className="space-y-3">
         <FadlCard title={tr("فضل الدعاء")} items={fadl} />
-        {categories.map((cat) => <CategoryCard key={cat.label} cat={cat} />)}
+        {categories.map((cat) => <CategoryCard key={tr(cat.label)} cat={cat} />)}
         {standaloneDuas.map((dua) => <StandaloneDuaCard key={dua.id} dua={dua} />)}
       </div>
     </div>

@@ -181,16 +181,16 @@ function MushafPage({
     <div className="bg-card border border-border/60 rounded-2xl overflow-hidden shadow-sm">
       {/* Header row: juz | surah name | page number */}
       <div className="flex items-center justify-between px-5 pt-3 pb-1 text-xs text-muted-foreground font-sans">
-        <span className="text-[18px]">{tr("جزء")}{toEastern(page.juz)}</span>
+        <span className="text-[18px]">{tr("جزء")}{(page.juz).toLocaleString(locale)}</span>
         <span className="font-serif text-primary/80 font-bold text-[28px]">{surahName}</span>
-        <span className="text-[18px]">{tr("صفحة")}{toEastern(page.pageNum)}</span>
+        <span className="text-[18px]">{tr("صفحة")}{(page.pageNum).toLocaleString(locale)}</span>
       </div>
       <div className="px-4">
         <PageDivider />
       </div>
       {/* Continuous ayah text (Mushaf style) */}
       <p
-        className="quran-text px-5 pb-4 text-foreground leading-[2.8] text-justify"
+        dir="rtl" lang="ar" className="quran-text px-5 pb-4 text-foreground leading-[2.8] text-justify"
         style={{ fontSize: "1.5rem" }}
       >
         {page.ayahs.map((ayah) => {
@@ -200,7 +200,7 @@ function MushafPage({
             <span key={ayah.numberInSurah} className={translations ? "block" : undefined}>
               {hq && (
                 <span className="inline-block text-[0.6rem] text-primary/50 font-sans align-top translate-y-1 ml-1">
-                  {hq}
+                  {tr(hq)}
                 </span>
               )}
               <span
@@ -230,7 +230,7 @@ function MushafPage({
       </p>
       {/* Bottom: page number centered */}
       <div className="px-4 mb-3">
-        <PageDivider label={toEastern(page.pageNum)} />
+        <PageDivider label={(page.pageNum).toLocaleString(locale)} />
       </div>
     </div>
   );
@@ -351,10 +351,10 @@ export default function QuranWrittenReader() {
           {surah ? (
             <div>
               <h1 className="font-serif text-primary font-bold text-[25px] text-center">
-                {surah.name}
+                {language === "en" ? surah.englishName : surah.name}
               </h1>
               <p className="text-muted-foreground font-sans text-[16px]">
-                {surah.englishName} — {surah.numberOfAyahs} آية —{" "}
+                {surah.englishName} — {surah.numberOfAyahs} {tr("آية")} —{" "}
                 {surah.revelationType === "Meccan" ? tr("مكية") : tr("مدنية")}
               </p>
             </div>
@@ -381,7 +381,7 @@ export default function QuranWrittenReader() {
         {playingAyah && (
           <div className="flex items-center justify-center gap-3 pt-2 font-sans text-sm text-primary">
             <Volume2 className="w-4 h-4" />
-            <span>{tr("الآية")} {toEastern(playingAyah)}</span>
+            <span>{tr("الآية")} {(playingAyah).toLocaleString(locale)}</span>
             <button onClick={stopAudio} aria-label={tr("إيقاف")} className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center"><Square className="w-3.5 h-3.5" /></button>
           </div>
         )}
@@ -394,7 +394,7 @@ export default function QuranWrittenReader() {
       {menuAyah != null && (
         <div className="fixed inset-x-0 top-0 bottom-[var(--ad-banner-height,0px)] z-50 bg-black/30 flex items-end justify-center" onClick={() => setMenuAyah(null)}>
           <div className="w-full max-w-md bg-card rounded-t-3xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] space-y-2" onClick={(e) => e.stopPropagation()}>
-            <p className="text-center font-serif text-primary text-lg mb-2">{tr("الآية")} {toEastern(menuAyah)}</p>
+            <p className="text-center font-serif text-primary text-lg mb-2">{tr("الآية")} {(menuAyah).toLocaleString(locale)}</p>
             {([
               ["ayah", Play, "الاستماع للآية"],
               ["surah", ListMusic, "الاستماع للسورة من هذه الآية"],
@@ -432,7 +432,7 @@ export default function QuranWrittenReader() {
             <MushafPage
               key={page.pageNum}
               page={page}
-              surahName={surah.name}
+              surahName={language === "en" ? surah.englishName : surah.name}
               highlightAyah={highlightAyah}
               ayahRefs={ayahRefs}
               playingAyah={playingAyah}

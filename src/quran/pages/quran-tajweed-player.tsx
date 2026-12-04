@@ -166,17 +166,17 @@ export default function QuranTajweedPlayer() {
       <div className="text-center space-y-2">
         {surah ? (
           <>
-            <h1 className="font-serif text-5xl text-primary">{surah.name}</h1>
+            <h1 className="font-serif text-5xl text-primary">{language === "en" ? surah.englishName : surah.name}</h1>
             <p className="font-sans text-muted-foreground">{surah.englishName} — {surah.englishNameTranslation}</p>
             <p className="font-sans text-xs text-muted-foreground">
-              {surah.numberOfAyahs} آية — {surah.revelationType === "Meccan" ? tr("مكية") : tr("مدنية")}
+              {surah.numberOfAyahs} {tr("آية")} — {surah.revelationType === "Meccan" ? tr("مكية") : tr("مدنية")}
             </p>
           </>
         ) : <Skeleton className="h-12 w-48 mx-auto" />}
       </div>
 
       <div className="bg-card border border-border rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
-        <p className="font-serif text-center text-muted-foreground text-lg">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        <p className="font-serif text-center text-muted-foreground text-lg">{tr("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ")}</p>
 
         {/* seek bar */}
         <div className="space-y-2">
@@ -238,8 +238,8 @@ export default function QuranTajweedPlayer() {
             if (audioRef.current) seekAudio(audioRef.current, 0);
           }} className="flex items-center gap-1.5 text-muted-foreground hover:text-primary transition-colors text-xs font-sans" data-testid="button-tajweed-restart">
             <RotateCcw className="w-4 h-4" /> {tr("إعادة")}</button>
-          {prevSurah && <button onClick={goPrev} className="text-primary hover:underline text-xs font-sans">{prevSurah.name}</button>}
-          {nextSurah && <button onClick={goNext} className="text-primary hover:underline text-xs font-sans">{nextSurah.name}</button>}
+          {prevSurah && <button onClick={goPrev} className="text-primary hover:underline text-xs font-sans">{language === "en" ? prevSurah.englishName : prevSurah.name}</button>}
+          {nextSurah && <button onClick={goNext} className="text-primary hover:underline text-xs font-sans">{language === "en" ? nextSurah.englishName : nextSurah.name}</button>}
         </div>
 
         <div className="flex items-center justify-center gap-2 pt-4 border-t border-border">

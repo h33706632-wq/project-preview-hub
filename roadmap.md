@@ -1,5 +1,7 @@
 # Tasks
 
+- [ ] Complete English interface and content localization, preserve Arabic written Quran, remove duplicate home privacy link.
+
 - [x] Bundle application fonts without changing initial language selection; verify local font loading with external requests blocked.
 
 - [x] Remove prayer/Qibla ad unlock and enforce banner-only ads on prayer tools and both players.

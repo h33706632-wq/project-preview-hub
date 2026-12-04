@@ -72,8 +72,8 @@ function TasbeehCounter({ item, count, onIncrement, onReset, onClose }:
       <button onClick={onClose} aria-label={tr("رجوع")} className="self-start flex items-center gap-1 px-3 py-2 rounded-full bg-muted text-foreground hover:text-primary mb-4 font-sans text-sm" data-testid="button-close-tasbeeh">
         <ChevronRight className="w-6 h-6" /> {tr("رجوع")}</button>
       <div className="w-full max-w-sm space-y-5 text-center flex flex-col items-center my-auto">
-        <p className="font-serif text-primary text-[34px] font-bold">{item.text}</p>
-        {item.note && <p className="font-sans text-xs text-muted-foreground">{item.note}</p>}
+        <p className="font-serif text-primary text-[34px] font-bold">{tr(item.text)}</p>
+        {item.note && <p className="font-sans text-xs text-muted-foreground">{tr(item.note)}</p>}
 
         <div className="relative inline-block">
           <CircleProgress count={count} target={item.target} />
@@ -95,7 +95,7 @@ function TasbeehCounter({ item, count, onIncrement, onReset, onClose }:
         ) : (
           <div className="space-y-3">
             <Button onClick={onIncrement}
-              aria-label={tr("زيادة عداد {0}", item.text)}
+              aria-label={tr("زيادة عداد {0}", tr(item.text))}
               className="w-40 h-40 rounded-full bg-primary text-primary-foreground shadow-xl hover:bg-primary/90 transition-all active:scale-95 mx-auto flex items-center justify-center"
               data-testid="button-increment-tasbeeh" />
             <button onClick={onReset} className="text-muted-foreground hover:text-primary text-xs font-sans flex items-center gap-1 mx-auto" data-testid="button-reset-tasbeeh">
@@ -168,8 +168,8 @@ export default function Tasbeeh() {
                   {count} / {item.target}
                 </span>
                 <div className="flex-1 text-right">
-                  <p className="font-serif text-foreground font-medium text-[25px]">{item.text}</p>
-                  {item.note && <p className="font-sans text-xs text-muted-foreground mt-0.5">{item.note}</p>}
+                  <p className="font-serif text-foreground font-medium text-[25px]">{tr(item.text)}</p>
+                  {item.note && <p className="font-sans text-xs text-muted-foreground mt-0.5">{tr(item.note)}</p>}
                 </div>
                 <FavoriteButton
                   item={{ key: `tasbeeh-${item.id}`, type: "tasbeeh", title: item.text, text: item.text, source: item.note }}

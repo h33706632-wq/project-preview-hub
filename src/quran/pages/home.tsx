@@ -120,9 +120,6 @@ export default function Home() {
               />}
             </Link>
           ); })}
-          <Link href="/privacy" className="block py-2 text-center text-sm text-muted-foreground underline" data-testid="link-privacy">
-            {t("سياسة الخصوصية")}
-          </Link>
         </nav>
       </div>
       <WelcomeGuide />

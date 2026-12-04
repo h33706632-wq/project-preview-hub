@@ -93,8 +93,8 @@ export default function Search() {
                 <div className="flex items-center gap-3">
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-sm font-bold text-primary">{surah.number}</span>
                   <div className="min-w-0">
-                    <h2 className="font-serif text-2xl text-foreground">{surah.name}</h2>
-                    <p className="text-xs text-muted-foreground">{surah.numberOfAyahs} آية · {surah.revelationType === "Meccan" ? tr("مكية") : tr("مدنية")}</p>
+                    <h2 className="font-serif text-2xl text-foreground">{language === "en" ? surah.englishName : surah.name}</h2>
+                    <p className="text-xs text-muted-foreground">{surah.numberOfAyahs} {tr("آية")} · {surah.revelationType === "Meccan" ? tr("مكية") : tr("مدنية")}</p>
                   </div>
                 </div>
                 <ResultActions surah={surah.number} />
@@ -113,8 +113,8 @@ export default function Search() {
             {results.slice(0, visibleCount).map((ayah) => (
               <article key={ayah.number} className="space-y-3 rounded-lg border border-border bg-card p-4" data-testid={`result-ayah-${ayah.number}`}>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-                  <h2 className="font-serif text-lg text-primary">{ayah.surah.name}</h2>
-                  <span>{tr("آية")}{ayah.numberInSurah} · صفحة {ayah.page}</span>
+                  <h2 className="font-serif text-lg text-primary">{language === "en" ? ayah.surah.englishName : ayah.surah.name}</h2>
+                  <span>{tr("آية")}{ayah.numberInSurah} · {tr("صفحة")} {ayah.page}</span>
                 </div>
                 <p className="quran-text text-2xl leading-loose text-foreground">{ayah.text}</p>
                 <ResultActions surah={ayah.surah.number} ayah={ayah.numberInSurah} />

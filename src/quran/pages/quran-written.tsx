@@ -45,7 +45,7 @@ export default function QuranWritten() {
                   <span className="font-sans text-primary font-semibold text-sm">{surah.number}</span>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-serif text-foreground text-[26px]">{surah.name}</p>
+                  <p className="font-serif text-foreground text-[26px]">{language === "en" ? surah.englishName : surah.name}</p>
                   <p className="font-sans text-muted-foreground text-[14px]">{surah.englishName} — {surah.englishNameTranslation}</p>
                 </div>
                 <div className="text-left flex-shrink-0">

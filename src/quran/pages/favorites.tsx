@@ -38,7 +38,7 @@ export default function Favorites() {
           <ChevronRight className="w-6 h-6" />
         </Link>
         <div>
-          <h1 className="font-serif text-primary font-bold text-[34px]">{activeType ? tr("مفضلة {0}", typeLabels[activeType]) : tr("المفضلة")}</h1>
+          <h1 className="font-serif text-primary font-bold text-[34px]">{activeType ? tr("مفضلة {0}", tr(typeLabels[activeType])) : tr("المفضلة")}</h1>
           <p className="font-sans text-muted-foreground text-[14px]">{visible.length} {tr("عنصر محفوظ")}</p>
         </div>
       </div>
@@ -62,7 +62,7 @@ export default function Favorites() {
               data-testid={`card-favorite-${item.key}`}
             >
               <div className="flex items-start justify-between gap-3">
-                <h3 className="font-serif text-primary font-bold text-[18px]">{item.title}</h3>
+                <h3 className="font-serif text-primary font-bold text-[18px]">{tr(item.title)}</h3>
                 <button
                   type="button"
                   aria-label={tr("إزالة من المفضلة")}
@@ -73,9 +73,9 @@ export default function Favorites() {
                   <Trash2 className="w-5 h-5" />
                 </button>
               </div>
-              <p className="quran-text text-foreground text-[24px] font-semibold">{item.text}</p>
+              <p className="quran-text text-foreground text-[24px] font-semibold">{tr(item.text)}</p>
               {item.source && (
-                <p className="font-sans text-muted-foreground text-[15px] font-medium">{tr("المصدر:")}{item.source}</p>
+                <p className="font-sans text-muted-foreground text-[15px] font-medium">{tr("المصدر:")}{tr(item.source)}</p>
               )}
             </div>
           ))}

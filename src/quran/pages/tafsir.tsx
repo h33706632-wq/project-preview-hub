@@ -48,7 +48,7 @@ export default function Tafsir() {
                   <span className="font-sans text-primary font-semibold text-xs">{surah.number}</span>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-serif text-xl text-foreground">{surah.name}</p>
+                  <p className="font-serif text-xl text-foreground">{language === "en" ? surah.englishName : surah.name}</p>
                   <p className="font-sans text-xs text-muted-foreground">
                     {surah.englishName} — {surah.numberOfAyahs} {tr("آية")}</p>
                 </div>

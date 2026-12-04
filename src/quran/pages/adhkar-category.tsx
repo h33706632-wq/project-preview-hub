@@ -187,7 +187,7 @@ export default function AdhkarCategory() {
         <Link href="/adhkar" className="text-muted-foreground hover:text-primary transition-colors" data-testid="link-back-adhkar">
           <ChevronRight className="w-6 h-6" />
         </Link>
-        <h1 className="font-serif text-primary font-bold text-[26px]">{data.title}</h1>
+        <h1 className="font-serif text-primary font-bold text-[26px]">{tr(data.title)}</h1>
       </div>
       <div className="space-y-4">
         {data.items.map((item, i) => (
@@ -196,9 +196,9 @@ export default function AdhkarCategory() {
             className="bg-card border border-border rounded-2xl p-6 space-y-3 shadow-sm"
             data-testid={`card-dhikr-${i}`}
           >
-            <p className="quran-text text-foreground text-[25px]">{item.text}</p>
+            <p className="quran-text text-foreground text-[25px]">{tr(item.text)}</p>
             <div className="flex items-center justify-between pt-1 border-t border-border">
-              <span className="font-sans text-xs text-muted-foreground">{item.source}</span>
+              <span className="font-sans text-xs text-muted-foreground">{tr(item.source)}</span>
               <div className="flex items-center gap-1">
                 {item.count > 1 && (
                   <span className="font-sans text-xs font-semibold px-3 py-1 rounded-full bg-primary/10 text-primary">

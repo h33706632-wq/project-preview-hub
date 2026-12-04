@@ -13,7 +13,7 @@ export default function AsmaHusna() {
     ? ASMA_HUSNA.filter(
         (a) =>
           a.name.includes(search) ||
-          a.meaning.includes(search) ||
+          tr(a.meaning).toLowerCase().includes(search.toLowerCase()) ||
           a.transliteration.toLowerCase().includes(search.toLowerCase())
       )
     : ASMA_HUSNA;
@@ -33,7 +33,7 @@ export default function AsmaHusna() {
       {/* header card */}
       <div className="bg-primary/8 border border-primary/20 rounded-2xl p-4 text-center">
         <p className="quran-text text-primary text-lg leading-loose">
-          وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا
+          {tr("وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا")}
         </p>
         <p className="font-sans text-xs text-muted-foreground mt-1">{tr("سورة الأعراف — ١٨٠")}</p>
       </div>
@@ -73,10 +73,10 @@ export default function AsmaHusna() {
 
                 <div className="flex-1 min-w-0">
                   {/* name */}
-                  <p className="font-serif text-2xl text-primary font-bold">{entry.name}</p>
+                  <p className="font-serif text-2xl text-primary font-bold">{tr(entry.name)}</p>
                   {/* transliteration + short meaning */}
                   <p className="font-sans text-xs text-muted-foreground mt-0.5">
-                    {entry.transliteration} — {entry.meaning}
+                    {entry.transliteration} — {tr(entry.meaning)}
                   </p>
                 </div>
 
@@ -91,7 +91,7 @@ export default function AsmaHusna() {
                   <div className="mx-4 h-px bg-border" />
                   <div className="px-4 pt-3 pb-4">
                     <p className="font-serif text-foreground text-right text-[18px]">
-                      {entry.explanation}
+                      {tr(entry.explanation)}
                     </p>
                   </div>
                 </>
