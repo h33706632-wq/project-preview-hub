@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { LANGUAGE_KEY, resolveLanguage, type AppLanguage } from "@/quran/lib/language";
-import { ENGLISH } from "@/quran/lib/translations";
+import { localizeText } from "@/quran/lib/localized-content";
 
 type LanguageContextValue = {
   language: AppLanguage; dir: "rtl" | "ltr"; locale: string;
@@ -25,8 +25,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     try { localStorage.setItem(LANGUAGE_KEY, next); } catch { /* Still usable without storage. */ }
   }, []);
   const t = useCallback((text: string, ...values: (string | number)[]) => {
-    const translated = language === "en" ? ENGLISH[text.trim()] ?? text : text;
-    return translated.replace(/\{(\d+)\}/g, (match, n: string) => String(values[Number(n)] ?? match));
+    return localizeText(text, language, ...values);
   }, [language]);
   return <LanguageContext.Provider value={{ language, dir: language === "ar" ? "rtl" : "ltr", locale: language === "ar" ? "ar-SA" : "en-US", setLanguage, t }}>{children}</LanguageContext.Provider>;
 }

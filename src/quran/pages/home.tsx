@@ -82,12 +82,18 @@ export default function Home() {
       aria-label={t("الصفحة الرئيسية")}
     >
       <div className="quran-home-art">
-        <img
+        {language === "en" ? <div className="quran-home-header relative overflow-hidden">
+          <img src={minshawiHeaderUrl} alt={t("فضيلة الشيخ محمد صديق المنشاوي")} className="h-full w-full" draggable={false} />
+          <div className="absolute inset-x-0 bottom-0 flex h-[24%] flex-col items-center justify-start bg-background px-4 pt-1 text-center">
+            <p className="font-semibold text-primary text-lg leading-6">Muhammad Siddiq Al-Minshawi</p>
+            <p className="text-xs text-muted-foreground">Taqwa Al-Quloob</p>
+          </div>
+        </div> : <img
           className="quran-home-header"
           src={minshawiHeaderUrl}
           alt={t("فضيلة الشيخ محمد صديق المنشاوي")}
           draggable={false}
-        />
+        />}
         <div
           className="quran-home-bottom-background"
           style={{ backgroundImage: `url(${homeBackground})` }}

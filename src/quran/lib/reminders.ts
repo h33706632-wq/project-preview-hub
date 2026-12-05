@@ -1,6 +1,8 @@
 import { Capacitor } from "@capacitor/core";
 import { LocalNotifications } from "@capacitor/local-notifications";
 import { DEFAULT_SETTINGS, REMINDER_TEXTS, halfHourSlots, type ReminderSettings } from "./reminder-schedule";
+import { LANGUAGE_KEY, resolveLanguage } from "./language";
+import { localizeText } from "./localized-content";
 
 const KEY = "reminder-settings";
 
@@ -50,6 +52,8 @@ export async function requestPermission(): Promise<boolean> {
  */
 export async function applyReminders(s: ReminderSettings, fromUser = false) {
   if (!isNativeApp()) return;
+  const language = resolveLanguage(localStorage.getItem(LANGUAGE_KEY), navigator.language);
+  const t = (text: string) => localizeText(text, language);
   const perm = await LocalNotifications.checkPermissions();
   if (perm.display !== "granted") return;
   const exact = await exactAllowed(fromUser);
@@ -60,12 +64,12 @@ export async function applyReminders(s: ReminderSettings, fromUser = false) {
   const list: Parameters<typeof LocalNotifications.schedule>[0]["notifications"] = [];
   const daily = (id: number, time: string, title: string, body: string) => {
     const [hour, minute] = time.split(":").map(Number);
-    list.push({ id, title, body, schedule: { on: { hour, minute }, repeats: true, allowWhileIdle: true }, isExactNotification: exact, smallIcon: SMALL_ICON, iconColor: ICON_COLOR });
+    list.push({ id, title: t(title), body: t(body), schedule: { on: { hour, minute }, repeats: true, allowWhileIdle: true }, isExactNotification: exact, smallIcon: SMALL_ICON, iconColor: ICON_COLOR });
   };
   if (s.morningEnabled) daily(1, s.morningTime, "أذكار الصباح", "حان وقت أذكار الصباح، افتح التطبيق لقراءتها");
   if (s.eveningEnabled) daily(2, s.eveningTime, "أذكار المساء", "حان وقت أذكار المساء، افتح التطبيق لقراءتها");
   halfHourSlots(new Date(), s).forEach((at, i) => {
-    list.push({ id: 100 + i, title: "تقوى القلوب", body: REMINDER_TEXTS[(at.getHours() * 2 + (at.getMinutes() >= 30 ? 1 : 0)) % REMINDER_TEXTS.length], schedule: { at, allowWhileIdle: true }, isExactNotification: exact, smallIcon: SMALL_ICON, iconColor: ICON_COLOR });
+    list.push({ id: 100 + i, title: t("تقوى القلوب"), body: t(REMINDER_TEXTS[(at.getHours() * 2 + (at.getMinutes() >= 30 ? 1 : 0)) % REMINDER_TEXTS.length] ?? ""), schedule: { at, allowWhileIdle: true }, isExactNotification: exact, smallIcon: SMALL_ICON, iconColor: ICON_COLOR });
   });
   if (list.length) await LocalNotifications.schedule({ notifications: list });
 }

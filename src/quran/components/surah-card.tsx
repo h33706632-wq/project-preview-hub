@@ -1,7 +1,9 @@
 import { Link } from "@/quran/wouter-shim";
 import { SurahMeta } from "@/quran/hooks/useSurahList";
+import { useLanguage } from "./language-provider";
 
 export function SurahCard({ surah }: { surah: SurahMeta }) {
+  const { language, t, dir } = useLanguage();
   return (
     <Link 
       href={`/surah/${surah.number}`}
@@ -17,12 +19,12 @@ export function SurahCard({ surah }: { surah: SurahMeta }) {
             {surah.englishName}
           </span>
           <span className="text-xs text-muted-foreground uppercase tracking-wider">
-            {surah.englishNameTranslation} • {surah.numberOfAyahs} Ayahs
+            {surah.englishNameTranslation} • {surah.numberOfAyahs} {t("آية")}
           </span>
         </div>
       </div>
-      <div className="font-serif text-xl text-foreground text-right" dir="rtl">
-        {surah.name}
+      <div className="font-serif text-xl text-foreground text-start" dir={dir}>
+        {language === "en" ? surah.englishName : surah.name}
       </div>
     </Link>
   );

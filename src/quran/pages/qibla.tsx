@@ -61,7 +61,7 @@ function QiblaContent() {
     const requiresPermission = typeof (DeviceOrientationEvent as unknown as OrientationPermission).requestPermission === "function";
     setNeedsPermission(requiresPermission);
     if (!requiresPermission) setOrientationEnabled(true);
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     if (!orientationEnabled) return;
@@ -100,7 +100,7 @@ function QiblaContent() {
       window.removeEventListener("deviceorientationabsolute", handleOrientation, true);
       window.removeEventListener("deviceorientation", handleOrientation, true);
     };
-  }, [orientationEnabled]);
+  }, [orientationEnabled, language]);
 
   async function enableCompass() {
     if (typeof DeviceOrientationEvent === "undefined") return;
@@ -169,7 +169,7 @@ function QiblaContent() {
                     return <line key={i} x1={144 + 126 * Math.sin(angle)} y1={144 - 126 * Math.cos(angle)} x2={144 + inner * Math.sin(angle)} y2={144 - inner * Math.cos(angle)} stroke="hsl(var(--border))" strokeWidth={i % 9 === 0 ? 2 : 1} />;
                   })}
                   {[{ label: "ش", angle: 0 }, { label: "ق", angle: 90 }, { label: "ج", angle: 180 }, { label: "غ", angle: 270 }].map(({ label, angle }) => (
-                    <text key={label} x={144 + 97 * Math.sin(toRad(angle))} y={148 - 97 * Math.cos(toRad(angle))} textAnchor="middle" fontSize="14" className="font-sans" fill="hsl(var(--muted-foreground))" fontWeight="600">{label}</text>
+                    <text key={label} x={144 + 97 * Math.sin(toRad(angle))} y={148 - 97 * Math.cos(toRad(angle))} textAnchor="middle" fontSize="14" className="font-sans" fill="hsl(var(--muted-foreground))" fontWeight="600">{tr(label)}</text>
                   ))}
                 </svg>
               </div>
@@ -187,7 +187,7 @@ function QiblaContent() {
             </div>
           </div>
           <div className="border-t border-border pt-5 text-center space-y-2">
-            <p className="font-sans text-3xl text-primary"><bdi>{Math.round(qiblaAngle).toLocaleString("ar-SA")}°</bdi></p>
+            <p className="font-sans text-3xl text-primary"><bdi>{Math.round(qiblaAngle).toLocaleString(locale)}°</bdi></p>
             <p className="font-sans text-sm text-muted-foreground">{tr("اتجاه القبلة من الشمال")}</p>
             {!hasHeading && !orientationError && !needsPermission && <p role="status" className="text-sm text-muted-foreground">{tr("بانتظار قراءة البوصلة...")}</p>}
           </div>

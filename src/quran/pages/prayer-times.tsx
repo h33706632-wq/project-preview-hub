@@ -28,12 +28,12 @@ function timeToMinutes(time: string): number {
   return h * 60 + m;
 }
 
-function formatCountdown(minutes: number): string {
-  if (minutes <= 0) return "الآن";
+function formatCountdown(minutes: number, tr: (text: string, ...values: (string | number)[]) => string): string {
+  if (minutes <= 0) return tr("الآن");
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  if (h > 0) return `${h} ساعة و ${m} دقيقة`;
-  return `${m} دقيقة`;
+  if (h > 0) return tr("{0} ساعة و {1} دقيقة", h, m);
+  return tr("{0} دقيقة", m);
 }
 
 function getCurrentMinutes(): number {
@@ -97,26 +97,26 @@ function PrayerTimesContent() {
           // Reverse geocode for city name
           try {
             const geoRes = await fetch(
-              `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`
+              `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&accept-language=${language}`
             );
             const geoData = await geoRes.json();
             const addr = geoData.address;
-            setCity(addr.city || addr.town || addr.village || addr.county || tr("موقعك"));
+            setCity(addr.city || addr.town || addr.village || addr.county || "موقعك");
           } catch {
-            setCity(tr("موقعك"));
+            setCity("موقعك");
           }
         } catch {
-          setError(tr("تعذّر تحميل أوقات الصلاة. يرجى المحاولة لاحقاً."));
+          setError("تعذّر تحميل أوقات الصلاة. يرجى المحاولة لاحقاً.");
         } finally {
           setLoading(false);
         }
       },
       () => {
-        setError(tr("يرجى السماح بالوصول إلى الموقع الجغرافي لعرض أوقات الصلاة."));
+        setError("يرجى السماح بالوصول إلى الموقع الجغرافي لعرض أوقات الصلاة.");
         setLoading(false);
       }
     );
-  }, []);
+  }, [language]);
 
   const nextPrayer = times ? getNextPrayer(times) : null;
 
@@ -128,7 +128,7 @@ function PrayerTimesContent() {
         </Link>
         <div>
           <h1 className="font-serif text-2xl text-primary font-bold">{tr("أوقات الصلاة")}</h1>
-          {city && <p className="font-sans text-xs text-muted-foreground">{city} — {date}</p>}
+          {city && <p className="font-sans text-xs text-muted-foreground">{tr(city)} — {date}</p>}
         </div>
       </div>
 
@@ -141,15 +141,15 @@ function PrayerTimesContent() {
 
       {error && (
         <div className="p-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl font-sans text-sm text-center leading-relaxed">
-          {error}
+          {tr(error)}
         </div>
       )}
 
       {nextPrayer && (
         <div className="bg-primary text-primary-foreground rounded-3xl p-6 text-center space-y-1 shadow-lg">
           <p className="font-sans text-sm opacity-80">{tr("الصلاة القادمة")}</p>
-          <p className="font-serif text-4xl font-bold">{nextPrayer.name}</p>
-          <p className="font-sans text-sm opacity-80">{tr("بعد")}{formatCountdown(nextPrayer.minutesLeft)}</p>
+          <p className="font-serif text-4xl font-bold">{tr(nextPrayer.name)}</p>
+          <p className="font-sans text-sm opacity-80">{tr("بعد")} {formatCountdown(nextPrayer.minutesLeft, tr)}</p>
         </div>
       )}
 
@@ -178,7 +178,7 @@ function PrayerTimesContent() {
                   )}
                   {!isNext && <span className="w-2 h-2 rounded-full bg-transparent flex-shrink-0" />}
                   <p className={`font-serif text-xl ${isNext ? "text-primary font-bold" : "text-foreground"}`}>
-                    {prayerNames[key]}
+                    {tr(prayerNames[key])}
                   </p>
                 </div>
                 <p className={`font-sans text-lg font-semibold tabular-nums ${isNext ? "text-primary" : isPast ? "text-muted-foreground" : "text-foreground"}`} dir="ltr">

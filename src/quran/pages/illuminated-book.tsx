@@ -10,6 +10,7 @@ import { Textarea } from "@/quran/components/ui/textarea";
 import { askIlluminated } from "@/quran/lib/ask-illuminated";
 import videoAsset from "@/assets/video/illuminated-book-v2.mp4.asset.json";
 import { questionLanguage } from "@/quran/lib/language";
+import { localizeReference } from "@/quran/lib/localized-content";
 
 type Answer = { answer: string; references: { id: string; label: string; text: string }[] };
 
@@ -68,8 +69,8 @@ export default function IlluminatedBook() {
       v.play().catch(() => setVideoDone(true));
     } else setVideoDone(true);
     try {
-      const result = await askIlluminated(question.trim());
-      if (result.ok) { setAnswer(result); setCredits(c => { const n = afterQuestion(c); saveCredits(n); return n; }); }
+      const result = await askIlluminated(question.trim(), language);
+      if (result.ok) { setAnswer({ ...result, references: await Promise.all(result.references.map(ref => localizeReference(ref, language))) }); setCredits(c => { const n = afterQuestion(c); saveCredits(n); return n; }); }
       else { setError(tr(result.error)); resetVideo(); }
     } catch { setError(tr("تعذر الاتصال بخدمة الإجابات. حاول لاحقًا.")); resetVideo(); }
     finally { setBusy(false); }
@@ -89,7 +90,7 @@ export default function IlluminatedBook() {
           <p className="mb-2 text-sm text-muted-foreground">{tr("سؤالك")}</p>
           <h2 dir="auto" className="mb-8 break-words text-xl font-semibold leading-9">{submitted}</h2>
           {!answer ? <p role="status" className="flex items-center gap-2 py-10 text-base font-semibold text-primary"><LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" />{tr("جاري إعداد الإجابة…")}</p> : <>
-          <article dir={questionLanguage(submitted) === "en" ? "ltr" : "rtl"} lang={questionLanguage(submitted)} aria-label={tr("الإجابة")} className="prose prose-lg max-w-none break-words text-foreground prose-headings:text-primary prose-p:leading-9 prose-a:text-primary"><ReactMarkdown>{answer.answer}</ReactMarkdown></article>
+          <article dir={uiDir} lang={language} aria-label={tr("الإجابة")} className="prose prose-lg max-w-none break-words text-foreground prose-headings:text-primary prose-p:leading-9 prose-a:text-primary"><ReactMarkdown>{answer.answer}</ReactMarkdown></article>
           <section className="mt-10 border-t pt-6" aria-label={tr("المراجع")}>
             <h2 className="mb-4 flex items-center gap-2 text-lg font-bold text-primary"><BookOpen className="size-5" />{tr("المراجع والنصوص")}</h2>
             {answer.references.length ? answer.references.map(ref => <details key={ref.id} className="border-b py-4"><summary className="cursor-pointer text-sm font-semibold leading-7">[{ref.id}] {ref.label}</summary><p className="quran-text mt-4 whitespace-pre-line text-xl leading-10">{ref.text}</p></details>) : <p className="text-sm text-muted-foreground">{tr("لا توجد نصوص من مكتبة التطبيق في هذه الإجابة؛ تحقق من النقول في مصادرها المذكورة.")}</p>}
@@ -102,7 +103,7 @@ export default function IlluminatedBook() {
         <>
           <div className="flex flex-1 flex-col items-center justify-start gap-5 py-7 sm:py-10">
             <div className="relative w-full max-w-xl">
-              <video ref={videoRef} src={videoAsset.url} poster="/assets/video/illuminated-book-poster.jpg" playsInline preload="auto" disablePictureInPicture controlsList="nodownload noplaybackrate" onEnded={() => setVideoDone(true)} onError={() => setVideoDone(true)} onContextMenu={e => e.preventDefault()} className="pointer-events-none aspect-video w-full rounded-lg bg-muted" aria-label="فيديو الكتاب المضيئ" />
+              <video ref={videoRef} src={videoAsset.url} poster="/assets/video/illuminated-book-poster.jpg" playsInline preload="auto" disablePictureInPicture controlsList="nodownload noplaybackrate" onEnded={() => setVideoDone(true)} onError={() => setVideoDone(true)} onContextMenu={e => e.preventDefault()} className="pointer-events-none aspect-video w-full rounded-lg bg-muted" aria-label={tr("فيديو الكتاب المضيئ")} />
               {playing && !videoDone && <Button type="button" size="sm" variant="secondary" className="absolute bottom-3 left-3" onClick={skip}><SkipForward />{language === "ar" ? "تخطي" : "Skip"}</Button>}
             </div>
             {question.trim().length > 0 && question.trim().length < 3 && !busy && <p className="text-sm text-muted-foreground">{tr("اكتب سؤالًا من ثلاثة أحرف على الأقل.")}</p>}
@@ -123,7 +124,7 @@ export default function IlluminatedBook() {
             <label htmlFor="religious-question" className="mb-3 block text-sm font-semibold">{tr("ما سؤالك؟")}</label>
             <div className="rounded-lg border border-input bg-card p-3 focus-within:ring-1 focus-within:ring-ring">
               <Textarea id="religious-question" dir="auto" value={question} onChange={e => setQuestion(e.target.value)} placeholder={tr("اكتب سؤالك عن القرآن أو التفسير أو الشريعة أو التاريخ الإسلامي…")} maxLength={2000} disabled={busy} className="min-h-24 resize-none border-0 bg-transparent p-1 shadow-none focus-visible:ring-0" />
-              <div className="mt-3 flex items-center justify-between gap-3"><span className="text-xs text-muted-foreground">{question.length} / ٢٠٠٠</span><Button type="submit" disabled={busy || question.trim().length < 3}>{busy ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <Send />}{tr("التجربة")}</Button></div>
+              <div className="mt-3 flex items-center justify-between gap-3"><span className="text-xs text-muted-foreground">{question.length} / {Number(2000).toLocaleString(locale, { useGrouping: false })}</span><Button type="submit" disabled={busy || question.trim().length < 3}>{busy ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <Send />}{tr("التجربة")}</Button></div>
             </div>
             {error && <p role="alert" className="mt-3 break-words text-sm text-foreground">{error}</p>}
           </form>

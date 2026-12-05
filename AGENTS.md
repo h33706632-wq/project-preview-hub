@@ -48,3 +48,4 @@ use the editor.
 - Interstitials are preloaded and shown only synchronously with a page change (never when a load finishes later), and the shared banner-only path predicate is checked before showing, so no full-screen ad appears while the user stays on a page.
 - Fixed overlays and bottom sheets offset their bottom by `--ad-banner-height`, because the native banner is drawn over the WebView.
 - Load all application fonts from installed Fontsource packages in both stylesheets, using their declared family names, so APK text retains its typography without network access.
+- Resolve devotional content through the shared local translation dictionary, load language-specific bundled hadith/tafsir editions, and keep favorite IDs independent of language so switching never loses saved items.

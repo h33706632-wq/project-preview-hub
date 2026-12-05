@@ -1,3 +1,5 @@
+import { questionLanguage, type AppLanguage } from "./language";
+import { localizeReference } from "./localized-content";
 export type CorpusEntry = { id: string; label: string; text: string };
 
 export type IlluminatedAnswer =
@@ -86,7 +88,7 @@ async function askWorker(question: string, references: CorpusEntry[]): Promise<s
 // Lovable AI answers via the published site (the offline APK has no server).
 const PUBLISHED_ANSWER_URL = "https://repo-preview-lounge.lovable.app/api/public/illuminated-book";
 
-async function askLovable(question: string): Promise<string | null> {
+async function askLovable(question: string, language: AppLanguage): Promise<string | null> {
   try {
     const isNative = typeof window !== "undefined" && /^(capacitor:|https?:\/\/localhost)/.test(window.location.origin);
     const url = isNative ? PUBLISHED_ANSWER_URL : "/api/public/illuminated-book";
@@ -95,7 +97,7 @@ async function askLovable(question: string): Promise<string | null> {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, language }),
       signal: ctrl.signal,
     });
     clearTimeout(timer);
@@ -120,7 +122,7 @@ async function loadIndex(): Promise<IndexedEntry[]> {
   return cachedIndex;
 }
 
-export async function askIlluminated(question: string): Promise<IlluminatedAnswer> {
+export async function askIlluminated(question: string, language: AppLanguage = questionLanguage(question)): Promise<IlluminatedAnswer> {
   const trimmed = question.trim();
   if (trimmed.length < 3) {
     return { ok: false, error: "اكتب سؤالًا من ثلاثة أحرف على الأقل." };
@@ -128,7 +130,7 @@ export async function askIlluminated(question: string): Promise<IlluminatedAnswe
   try {
     const index = await loadIndex();
     const matches = searchCorpus(trimmed, index, 5);
-    const aiAnswer = (await askLovable(trimmed)) ?? (await askWorker(trimmed, matches));
+    const aiAnswer = (await askLovable(trimmed, language)) ?? (await askWorker(language === "en" ? `${trimmed}\nRespond entirely in English, including translations of quotations.` : trimmed, matches));
     if (aiAnswer) return { ok: true, answer: aiAnswer, references: matches };
     if (!matches.length) {
       return {
@@ -136,8 +138,9 @@ export async function askIlluminated(question: string): Promise<IlluminatedAnswe
         error: "لم أجد نصًا مطابقًا في القرآن والتفسير الموثق. جرّب إعادة صياغة السؤال بكلمات أوضح.",
       };
     }
-    const sections = matches.map((m) => `### ${m.label}\n${m.text.trim()}`);
-    const answer = `إليك أقرب النصوص الموثقة من القرآن الكريم والتفسير الميسر لسؤالك:\n\n${sections.join("\n\n---\n\n")}`;
+    const localized = await Promise.all(matches.map(m => localizeReference(m, language)));
+    const sections = localized.map((m) => `### ${m.label}\n${m.text.trim()}`);
+    const answer = `${language === "en" ? "Here are the closest reference texts from the Quran and tafsir:" : "إليك أقرب النصوص الموثقة من القرآن الكريم والتفسير الميسر لسؤالك:"}\n\n${sections.join("\n\n---\n\n")}`;
     return { ok: true, answer, references: matches };
   } catch {
     return { ok: false, error: "تعذر البحث في النصوص الموثقة داخل التطبيق. حاول مرة أخرى." };
